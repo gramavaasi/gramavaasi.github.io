@@ -265,6 +265,8 @@ h2.sec{font-family:var(--display);font-weight:400;font-size:2rem;margin:0 0 .35r
 .prose-te p:first-of-type::first-letter{all:unset}
 .share{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:2rem 0 0;font-family:var(--ui);font-size:.85rem;color:var(--ink-soft)}
 .share a,.share button{font:inherit;font-weight:600;text-decoration:none;border:1px solid var(--rule);background:var(--paper);color:var(--ink);padding:.4rem .9rem;border-radius:999px;cursor:pointer}
+.yt-embed{position:relative;aspect-ratio:16/9;max-width:100%;margin:0 0 1.8rem;border-radius:6px;overflow:hidden;background:#000}
+.yt-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .share .sh-wa{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
 .row-end{display:flex;align-items:center;gap:.8rem}
 .row-th{width:4.5rem;height:3.2rem;object-fit:cover;border-radius:3px;display:block}
@@ -535,6 +537,7 @@ Forever grateful.`}
 ];
 
 const CHANTS = [
+  {t:"Vishnu Suktam", d:"Vishnu's three great strides across earth, sky and the highest heaven, from the Taittiriya Samhita. New, December 2026.", u:"#vishnu-suktam"},
   {t:"Aashirvachanam", d:"The Vedic blessing chanted at the close of ceremonies, as I heard it from my elders.", u:"https://www.youtube.com/watch?v=mf3GtnzMBtE"},
   {t:"Shanti Mantram", d:"Peace invocations from the Upanishads, recited before study and worship.", u:"https://youtu.be/IbMtRSnbte0"},
   {t:"Sri Rudra Laghunyasam", d:"The preparatory nyasa recited before the Sri Rudram, from the Krishna Yajurveda.", u:"https://youtu.be/rPVBFkX5jHU"},
@@ -593,6 +596,7 @@ const GB = {
 
 /* YouTube channel: latest videos (from the channel feed, 19 Oct 2026) */
 const VIDEOS = [
+  ["sAlHLgWnFLk","Vishnu Suktam, with lyrics and meaning in four scripts","2026-12-20",0],
   ["XuMaM__PGoI","Narayana Suktham, with lyrics and meaning","2026-10-04",154],
   ["QujH2ifqPtk","Apratiratham (అప్రతిరథం)","2026-01-31",64],
   ["RvefXBDlDww","Aikamatya Sooktham, the unity hymn","2025-09-07",82],
@@ -665,9 +669,9 @@ function rows(items){
 
 function chantCards(){
   return `<div class="chants">${CHANTS.map(c=>`
-    <a class="chant" href="${c.u}" target="_blank" rel="noopener">
+    <a class="chant" href="${c.u}"${c.u.startsWith("#")?"":' target="_blank" rel="noopener"'}>
       <span class="om" aria-hidden="true">ఓం</span>
-      <h3>${c.t}</h3><p>${c.d}</p><span class="go">Listen on YouTube ↗</span>
+      <h3>${c.t}</h3><p>${c.d}</p><span class="go">${c.u.startsWith("#")?"Watch with the words →":"Listen on YouTube ↗"}</span>
     </a>`).join("")}</div>`;
 }
 
@@ -734,6 +738,11 @@ function home(){
       <span><b>Narayana Suktham</b><span>Listen with the words in Devanagari, Telugu, Kannada or English as I chant, over a soft background drone.</span></span>
       <span class="go">Open the player →</span>
     </a>
+    <a class="feature" href="#vishnu-suktam">
+      <span class="om" aria-hidden="true">ॐ</span>
+      <span><b>Vishnu Suktam <span lang="te" style="font-family:var(--te);color:var(--turmeric)">విష్ణు సూక్తం</span></b><span>New video: the words in Devanagari, Telugu, Kannada and English, with the meaning in three languages.</span></span>
+      <span class="go">Watch now →</span>
+    </a>
     ${chantCards()}
   </div></section>
   ${channelsBand()}
@@ -786,7 +795,7 @@ const totalViews=VIDEOS.reduce((a,v)=>a+v[3],0);
 function videoCard(v,big){
   return `<a class="vid${big?" big":""}" href="https://youtu.be/${v[0]}" target="_blank" rel="noopener">
     <span class="vthumb"><img src="https://i.ytimg.com/vi/${v[0]}/${big?"hqdefault":"mqdefault"}.jpg" alt="" loading="lazy" onerror="this.remove()"><i aria-hidden="true">▶</i></span>
-    <span class="vmeta"><b>${esc(v[1])}</b><span>${nf(v[3])} views · ${new Date(v[2]).getFullYear()}</span></span></a>`;
+    <span class="vmeta"><b>${esc(v[1])}</b><span>${v[3]?nf(v[3])+" views · ":"New · "}${new Date(v[2]).getFullYear()}</span></span></a>`;
 }
 function channelsBand(){
   const top=[...VIDEOS].sort((a,b)=>b[3]-a[3]).slice(0,3);
@@ -1009,12 +1018,37 @@ function reader(s){
   </div></article>`;
 }
 
+const VS_ID="sAlHLgWnFLk";
+function vishnuPage(){
+  const url=SITE_URL+"#vishnu-suktam";
+  const msg="విష్ణు సూక్తం · Vishnu Suktam, chanted by Gramavasi, with the words in Telugu, Kannada, Sanskrit and English\n"+url;
+  return `<article class="wrap"><div class="reader" style="max-width:56rem">
+    <a class="back" href="#chants">← All chants</a>
+    <p class="eyebrow">New chant · Taittiriya Samhita, Krishna Yajurveda</p>
+    <h1>Vishnu Suktam</h1>
+    <p class="te-title" lang="te">విష్ణు సూక్తం</p>
+    <div class="yt-embed"><iframe src="https://www.youtube-nocookie.com/embed/${VS_ID}?rel=0" title="Vishnu Suktam, chanted by Gramavasi" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="prose">
+      <p>The Vishnu Suktam praises Vishnu, the wide-striding one, who measured the worlds in three steps: the earth, the sky and the highest heaven, where a spring of honey flows and the wise ever behold His supreme abode.</p>
+      <p class="verse">तद्विष्णोः परमं पदं सदा पश्यन्ति सूरयः · That highest abode of Vishnu, the wise ever behold.</p>
+      <p>I recorded this at home in December 2026. As I chant, each line appears in Devanagari, Telugu, Kannada and English letters, with its meaning in English, Telugu and Kannada, over a soft tanpura.</p>
+    </div>
+    <div class="share"><span>Share this chant</span>
+      <a class="sh-wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>
+      <button type="button" class="sh-copy" data-url="${url}">Copy link</button>
+      <a href="https://youtu.be/${VS_ID}" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+    </div>
+    <p class="endmark" aria-hidden="true">॥ ఓం నమో నారాయణాయ ॥</p>
+    ${commentsBlock("vishnu-suktam","Vishnu Suktam","Your thoughts","A word about the chant, or a suktam you would like me to record next. Telugu, Hindi, Kannada or English.")}
+  </div></article>`;
+}
 function route(){
   const h=(location.hash||"#home").slice(1);
   const story=STORIES.find(s=>s.slug===h);
   let nav=h;
   if(story){app.innerHTML=reader(story);nav="stories";mountOriginal(story.slug);}
   else if(h==="stories") app.innerHTML=storiesPage();
+  else if(h==="vishnu-suktam"){app.innerHTML=vishnuPage();nav="chants";}
   else if(h==="chants"){ app.innerHTML=`<section class="stage-sec"><div class="wrap">${playerHTML()}</div></section><section><div class="wrap"><h2 class="sec">More chants on YouTube</h2><p class="sec-sub">I learned these by ear, at my grandfather's Saturday pujas and in the temple beside our house. Tap any one to watch.</p><div class="vids">${VIDEOS.map(v=>videoCard(v)).join("")}</div><p style="margin-top:1.4rem"><a class="btn solid" href="${YT}?sub_confirmation=1" target="_blank" rel="noopener">Subscribe to Gramavasi ↗</a></p></div></section>`; initPlayer(); }
   else if(h==="village") app.innerHTML=villagePage();
   else if(h==="quotes") app.innerHTML=`<section><div class="wrap"><h2 class="sec">Quotes</h2><p class="sec-sub">Lines from these stories, and the verses they lean on. A new one opens the home page each day.</p><div class="quotes">${QUOTES.map(quoteCard).join("")}</div></div></section>`;
